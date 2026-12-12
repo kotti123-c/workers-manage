@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advances | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Advances KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Advances Given</div>
+              <div class="kpi-value text-blue" id="adv-kpi-total">₹0</div>
+              <div class="kpi-sub">Separately tracked from wages</div>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Recovered Amount</div>
+              <div class="kpi-value text-success" id="adv-kpi-recovered">₹0</div>
+              <div class="kpi-sub">Settled by workers</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Pending Advance Balance</div>
+              <div class="kpi-value text-warning" id="adv-kpi-pending">₹0</div>
+              <div class="kpi-sub">Outstanding recovery</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Active Advance Records</div>
+              <div class="kpi-value" id="adv-kpi-count">0</div>
+              <div class="kpi-sub">Pending / Partial</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-file-invoice"></i></div>
+          </div>
+        </section>
+
+        <!-- Advances List Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-hand-holding-dollar"></i> Worker Advances Ledger</h2>
+            <button type="button" class="btn btn-primary" id="add-advance-btn">
+              <i class="fa-solid fa-plus"></i> Issue New Advance
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="adv-search" class="form-control" placeholder="Search advance #, worker..." />
+                </div>
+                <select id="adv-status-filter" class="form-select">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Partially Recovered">Partially Recovered</option>
+                  <option value="Recovered">Recovered</option>
+                </select>
+                <select id="adv-worker-filter" class="form-select">
+                  <option value="ALL">All Workers</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Advance #</th>
+                    <th>Date</th>
+                    <th>Worker</th>
+                    <th>Method</th>
+                    <th class="text-right">Given</th>
+                    <th class="text-right">Recovered</th>
+                    <th class="text-right">Remaining</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="advances-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Issue Advance Modal -->
+  <div id="advance-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-hand-holding-dollar text-blue"></i> Issue Advance</h3>
+        <button type="button" class="modal-close" data-close-modal="advance-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="advance-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="adv-worker">Worker <span class="required">*</span></label>
+            <select id="adv-worker" class="form-select" required></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="adv-date">Date <span class="required">*</span></label>
+              <input type="date" id="adv-date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adv-method">Method <span class="required">*</span></label>
+              <select id="adv-method" class="form-select" required>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adv-amount">Amount (₹) <span class="required">*</span></label>
+            <input type="number" id="adv-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="adv-notes">Notes</label>
+            <textarea id="adv-notes" class="form-control" placeholder="Purpose of advance"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="advance-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Advance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recover Advance Modal -->
+  <div id="recover-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-rotate-left text-success"></i> Record Advance Recovery</h3>
+        <button type="button" class="modal-close" data-close-modal="recover-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="recover-form">
+        <div class="modal-body">
+          <input type="hidden" id="rec-adv-id" />
+          <div class="formula-box mb-2" id="rec-adv-info"></div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="rec-amount">Recovery Amount (₹) <span class="required">*</span></label>
+            <input type="number" id="rec-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="recover-modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Record Recovery</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/advances.js"></script>
+</body>
+</html>

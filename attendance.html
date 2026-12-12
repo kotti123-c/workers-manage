@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Daily Attendance Summary KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Selected Date</div>
+              <div class="kpi-value" id="att-date-display" style="font-size:1.2rem;">--</div>
+              <div class="kpi-sub">Active Workforce Sheet</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-calendar-day"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Present</div>
+              <div class="kpi-value text-success" id="att-present-count">0</div>
+              <div class="kpi-sub" id="att-halfday-count">0 Half-Day</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Absent / Leave</div>
+              <div class="kpi-value text-danger" id="att-absent-count">0</div>
+              <div class="kpi-sub" id="att-leave-count">0 Leave</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Hours / Overtime</div>
+              <div class="kpi-value text-blue" id="att-hours-total">0 hrs</div>
+              <div class="kpi-sub" id="att-ot-total">OT: 0 hrs</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+        </section>
+
+        <!-- Tabs: Daily Sheet / Bulk Marking vs Attendance History -->
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-tab="daily-sheet">
+            <i class="fa-solid fa-clipboard-list"></i> Daily &amp; Bulk Attendance Sheet
+          </button>
+          <button type="button" class="tab-btn" data-tab="history-view">
+            <i class="fa-solid fa-clock-rotate-left"></i> Attendance History
+          </button>
+        </div>
+
+        <!-- Tab 1: Daily & Bulk Attendance Sheet -->
+        <section id="tab-daily-sheet" class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-calendar-check"></i> Daily Attendance Sheet</h2>
+            <div class="d-flex gap-2" style="flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="mark-individual-btn">
+                <i class="fa-solid fa-user-plus"></i> Mark Individual
+              </button>
+              <button type="button" class="btn btn-success btn-sm" id="bulk-present-btn">
+                <i class="fa-solid fa-check-double"></i> Mark All Present
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="save-bulk-attendance-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Bulk Attendance
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="form-group mb-0" style="flex-direction:row; align-items:center; gap:0.5rem;">
+                  <label class="form-label mb-0" for="att-selected-date">Date:</label>
+                  <input type="date" id="att-selected-date" class="form-control" />
+                </div>
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="sheet-search" class="form-control" placeholder="Search worker in sheet..." />
+                </div>
+              </div>
+              <div class="form-hint">
+                Duplicate entries for the same worker &amp; date are prevented automatically. Standard shift: <strong id="std-hours-label">8</strong> hrs.
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th>Status</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th class="text-right">Total Hrs</th>
+                    <th class="text-right">Regular</th>
+                    <th class="text-right">Overtime</th>
+                    <th>Notes</th>
+                    <th>Saved</th>
+                  </tr>
+                </thead>
+                <tbody id="bulk-sheet-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Attendance History -->
+        <section id="tab-history-view" class="card d-none">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-table-list"></i> Saved Attendance History</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="history-add-btn">
+              <i class="fa-solid fa-plus"></i> Add Attendance Entry
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <select id="hist-worker-filter" class="form-select">
+                  <option value="ALL">All Workers</option>
+                </select>
+                <select id="hist-status-filter" class="form-select">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Present">Present</option>
+                  <option value="Half-Day">Half-Day</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Leave">Leave</option>
+                </select>
+                <input type="date" id="hist-from-date" class="form-control" title="From Date" />
+                <input type="date" id="hist-to-date" class="form-control" title="To Date" />
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="hist-reset-btn">
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Worker ID</th>
+                    <th>Worker Name</th>
+                    <th>Status</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th class="text-right">Total Hrs</th>
+                    <th class="text-right">Regular</th>
+                    <th class="text-right">Overtime</th>
+                    <th>Notes</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Individual Add / Edit Attendance Modal -->
+  <div id="attendance-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="att-modal-title"><i class="fa-solid fa-calendar-plus text-blue"></i> Mark Attendance</h3>
+        <button type="button" class="modal-close" data-close-modal="attendance-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="attendance-form">
+        <div class="modal-body">
+          <input type="hidden" id="att-edit-mode" value="create" />
+          <div id="att-duplicate-warning" class="alert-banner alert-warning d-none">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+              Attendance already exists for this worker on this date.
+              <button type="button" id="load-existing-att-btn" class="btn btn-outline btn-sm" style="margin-left:0.5rem;">Edit Existing Record</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="att-worker-select">Worker <span class="required">*</span></label>
+              <select id="att-worker-select" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="att-date-input">Date <span class="required">*</span></label>
+              <input type="date" id="att-date-input" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="att-status-select">Attendance Status <span class="required">*</span></label>
+              <select id="att-status-select" class="form-select" required>
+                <option value="Present">Present</option>
+                <option value="Half-Day">Half-Day</option>
+                <option value="Absent">Absent</option>
+                <option value="Leave">Leave</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Auto-Calculated Hours</label>
+              <div class="form-control" id="att-calc-preview" style="background:var(--bg-surface-alt);">
+                Total: 8 hrs | Regular: 8 hrs | OT: 0 hrs
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="att-checkin">Check-In Time</label>
+              <input type="time" id="att-checkin" class="form-control" value="09:00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="att-checkout">Check-Out Time</label>
+              <input type="time" id="att-checkout" class="form-control" value="17:00" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="att-ot-override">Overtime Hours (Auto / Adjustable)</label>
+              <input type="number" id="att-ot-override" class="form-control" min="0" step="0.25" value="0" />
+              <span class="form-hint">Updates automatically from times; adjust manually if needed.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="att-notes">Notes</label>
+              <input type="text" id="att-notes" class="form-control" placeholder="Site location, late arrival, etc." />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="attendance-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="att-save-submit-btn"><i class="fa-solid fa-floppy-disk"></i> Save Attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/attendance.js"></script>
+</body>
+</html>

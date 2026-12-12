@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worker Payments | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Payment KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Earned Wages</div>
+              <div class="kpi-value text-blue" id="pay-kpi-earned">₹0</div>
+              <div class="kpi-sub">All-time worker earnings</div>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-calculator"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Payments Allocated</div>
+              <div class="kpi-value text-success" id="pay-kpi-paid">₹0</div>
+              <div class="kpi-sub">Disbursed towards wages</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Pending Balance</div>
+              <div class="kpi-value text-danger" id="pay-kpi-pending">₹0</div>
+              <div class="kpi-sub">Earned &minus; Wage Payments</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-hourglass-half"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Separate Advances</div>
+              <div class="kpi-value text-warning" id="pay-kpi-advances">₹0</div>
+              <div class="kpi-sub">Tracked separately (no double count)</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          </div>
+        </section>
+
+        <!-- Action Bar -->
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="pay-search" class="form-control" placeholder="Search worker, receipt #, ref..." />
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="open-bulk-pay-btn">
+              <i class="fa-solid fa-users-rectangle"></i> Pay Multiple Workers
+            </button>
+            <button type="button" class="btn btn-warning btn-sm" id="open-quick-advance-btn">
+              <i class="fa-solid fa-hand-holding-dollar"></i> Issue Advance
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="open-single-pay-btn">
+              <i class="fa-solid fa-money-bill-wave"></i> Pay Individual Worker
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs: Outstanding Balances vs Payment History -->
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-pay-tab="balances">
+            <i class="fa-solid fa-scale-unbalanced"></i> Worker Pending Balances
+          </button>
+          <button type="button" class="tab-btn" data-pay-tab="history">
+            <i class="fa-solid fa-receipt"></i> Payment History &amp; PDF Receipts
+          </button>
+        </div>
+
+        <!-- Tab 1: Worker Balances -->
+        <section id="pay-tab-balances" class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-wallet"></i> Worker Wage Balances</h2>
+            <span class="badge badge-neutral">Pending = Earned Wages &minus; Payments Allocated to Wages</span>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th class="text-right">Earned Wages</th>
+                    <th class="text-right">Paid to Wages</th>
+                    <th class="text-right">Pending Balance</th>
+                    <th class="text-right">Pending Advance</th>
+                    <th class="text-right">Quick Pay</th>
+                  </tr>
+                </thead>
+                <tbody id="pay-balances-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Payment History -->
+        <section id="pay-tab-history" class="card d-none">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Payment Transactions</h2>
+            <div class="toolbar-filters" style="flex:0 1 auto;">
+              <select id="pay-method-filter" class="form-select">
+                <option value="ALL">All Methods</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+              <input type="date" id="pay-from-date" class="form-control" title="From Date" />
+              <input type="date" id="pay-to-date" class="form-control" title="To Date" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Date</th>
+                    <th>Worker</th>
+                    <th>Type</th>
+                    <th>Method</th>
+                    <th class="text-right">Amount</th>
+                    <th>Notes / Ref</th>
+                    <th class="text-right">Receipt &amp; Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pay-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Individual Worker Payment Modal -->
+  <div id="single-pay-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-money-bill-wave text-success"></i> Record Worker Payment</h3>
+        <button type="button" class="modal-close" data-close-modal="single-pay-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="single-pay-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="sp-worker">Select Worker <span class="required">*</span></label>
+            <select id="sp-worker" class="form-select" required></select>
+          </div>
+
+          <div class="formula-box mb-2" id="sp-balance-box">
+            Pending Wage Balance: <strong>₹0</strong> | Pending Advance: <strong>₹0</strong>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sp-type">Payment Type <span class="required">*</span></label>
+              <select id="sp-type" class="form-select" required>
+                <option value="Full">Full Payment</option>
+                <option value="Partial">Partial Payment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sp-amount">Amount (₹) <span class="required">*</span></label>
+              <input type="number" id="sp-amount" class="form-control" min="1" step="0.01" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sp-date">Payment Date <span class="required">*</span></label>
+              <input type="date" id="sp-date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sp-method">Payment Method <span class="required">*</span></label>
+              <select id="sp-method" class="form-select" required>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sp-ref">Transaction Reference (UPI/Bank/Unique ID)</label>
+              <input type="text" id="sp-ref" class="form-control" placeholder="Optional UTR / Ref #" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sp-notes">Notes</label>
+              <input type="text" id="sp-notes" class="form-control" placeholder="e.g. December wage payout" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="single-pay-modal">Cancel</button>
+          <button type="submit" class="btn btn-success" id="sp-submit-btn"><i class="fa-solid fa-check"></i> Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk / Multiple Workers Payment Modal -->
+  <div id="bulk-pay-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-users-rectangle text-blue"></i> Pay Multiple Workers</h3>
+        <button type="button" class="modal-close" data-close-modal="bulk-pay-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid mb-2">
+          <div class="form-group mb-0">
+            <label class="form-label" for="bp-date">Payment Date</label>
+            <input type="date" id="bp-date" class="form-control" />
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="bp-method">Payment Method</label>
+            <select id="bp-method" class="form-select">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="bp-select-all" checked /></th>
+                <th>Worker</th>
+                <th class="text-right">Pending Balance</th>
+                <th class="text-right">Pay Amount (₹)</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="bp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="text-muted fw-600" id="bp-total-label" style="margin-right:auto;">Total: ₹0</span>
+        <button type="button" class="btn btn-outline" data-close-modal="bulk-pay-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="bp-submit-btn"><i class="fa-solid fa-check-double"></i> Process Selected Payments</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Advance Modal -->
+  <div id="quick-adv-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-hand-holding-dollar text-warning"></i> Issue Worker Advance</h3>
+        <button type="button" class="modal-close" data-close-modal="quick-adv-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="quick-adv-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="qa-worker">Worker <span class="required">*</span></label>
+            <select id="qa-worker" class="form-select" required></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="qa-date">Date <span class="required">*</span></label>
+              <input type="date" id="qa-date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qa-method">Method <span class="required">*</span></label>
+              <select id="qa-method" class="form-select" required>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qa-amount">Advance Amount (₹) <span class="required">*</span></label>
+            <input type="number" id="qa-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="qa-notes">Notes</label>
+            <input type="text" id="qa-notes" class="form-control" placeholder="Reason for advance" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="quick-adv-modal">Cancel</button>
+          <button type="submit" class="btn btn-warning">Issue Advance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script type="module" src="js/payments.js"></script>
+</body>
+</html>

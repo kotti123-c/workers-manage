@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-brand-panel">
+      <div class="auth-logo">
+        <img src="assets/icons/logo.svg" alt="WMS Logo" />
+        <span>Workers Management System</span>
+      </div>
+
+      <div class="auth-hero">
+        <h1>Secure Admin Control Center</h1>
+        <p>
+          Centralized platform for workforce attendance tracking, automated wage calculation, advance settlement, expense receipts, and financial analytics.
+        </p>
+        <div class="auth-features">
+          <div class="auth-feature-item"><i class="fa-solid fa-shield-halved"></i><span>Firebase Auth Protected</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-database"></i><span>Real-time Cloud Firestore</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-cloud-arrow-up"></i><span>Receipt Storage Backup</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-chart-pie"></i><span>Live Financial Charts</span></div>
+        </div>
+      </div>
+
+      <div style="color: #94a3b8; font-size: 0.8rem;">
+        &copy; 2026 Workers Management System &bull; Built for Indian Businesses (INR ₹)
+      </div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <div id="firebase-config-alert" class="alert-banner alert-warning d-none">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>Setup Pending:</strong> Paste your Firebase Web Config into <code>js/firebase-config.js</code> before signing in. See <code>README.md</code> for step-by-step instructions.
+          </div>
+        </div>
+
+        <div id="auth-alert" class="d-none"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate>
+          <div class="auth-card-header">
+            <h2>Admin Sign In</h2>
+            <p>Enter your Firebase administrator email and password</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="login-email" class="form-control" placeholder="admin@company.com" required autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password <span class="required">*</span></label>
+            <div class="input-with-icon" style="position: relative;">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required autocomplete="current-password" style="padding-right: 2.5rem;" />
+              <button type="button" id="toggle-password-btn" class="btn-ghost" style="position: absolute; right: 0.4rem; border: none; padding: 0.35rem; cursor: pointer;" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex justify-between align-center mb-3">
+            <a href="index.html" class="form-hint"><i class="fa-solid fa-arrow-left"></i> Home</a>
+            <button type="button" id="show-forgot-btn" class="btn-ghost btn-sm" style="border: none; padding: 0; color: var(--blue-600); font-weight: 600;">
+              Forgot password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.72rem;">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+          </button>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgot-form" class="d-none" novalidate>
+          <div class="auth-card-header">
+            <h2>Forgot Password</h2>
+            <p>We will send a password reset link to your registered admin email.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="forgot-email">Admin Email <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="forgot-email" class="form-control" placeholder="admin@company.com" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary mb-2" style="width: 100%; padding: 0.72rem;">
+            <i class="fa-solid fa-paper-plane"></i> Send Reset Email
+          </button>
+          <button type="button" class="btn btn-outline back-to-login-btn" style="width: 100%;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Sign In
+          </button>
+        </form>
+
+        <!-- Reset Password Form (when opened from Firebase oobCode link) -->
+        <form id="reset-form" class="d-none" novalidate>
+          <div class="auth-card-header">
+            <h2>Reset Password</h2>
+            <p>Choose a strong new password for your admin account.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reset-new-password">New Password <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-key input-icon"></i>
+              <input type="password" id="reset-new-password" class="form-control" placeholder="Minimum 6 characters" required minlength="6" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reset-confirm-password">Confirm New Password <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-check-double input-icon"></i>
+              <input type="password" id="reset-confirm-password" class="form-control" placeholder="Re-enter password" required minlength="6" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary mb-2" style="width: 100%; padding: 0.72rem;">
+            <i class="fa-solid fa-floppy-disk"></i> Update Password
+          </button>
+          <button type="button" class="btn btn-outline back-to-login-btn" style="width: 100%;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Sign In
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initLoginPage } from "./js/auth.js";
+    initLoginPage();
+  </script>
+</body>
+</html>

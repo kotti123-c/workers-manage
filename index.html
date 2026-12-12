@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-brand-panel">
+      <div class="auth-logo">
+        <img src="assets/icons/logo.svg" alt="WMS Logo" />
+        <span>Workers Management System</span>
+      </div>
+
+      <div class="auth-hero">
+        <h1>Smart Workforce, Payroll &amp; Expense Management</h1>
+        <p>
+          Track daily attendance, automate daily &amp; hourly wages with overtime, manage worker advances &amp; payments, and monitor complete business expenditure in real time.
+        </p>
+        <div class="auth-features">
+          <div class="auth-feature-item"><i class="fa-solid fa-users-gear"></i><span>Worker Profiles &amp; Roles</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-calendar-check"></i><span>Bulk Attendance &amp; OT</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-indian-rupee-sign"></i><span>Auto Wage Calculation</span></div>
+          <div class="auth-feature-item"><i class="fa-solid fa-file-pdf"></i><span>PDF Receipts &amp; Reports</span></div>
+        </div>
+      </div>
+
+      <div class="text-muted" style="color: #94a3b8 !important; font-size: 0.8rem;">
+        Powered by Firebase Authentication, Cloud Firestore &amp; Firebase Storage
+      </div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="auth-card text-center">
+        <img src="assets/images/hero-illustration.svg" alt="Dashboard Preview" style="margin: 0 auto 1.5rem; border-radius: 12px;" />
+        <h2 class="mb-1" style="font-size: 1.45rem; font-weight: 800;">Welcome Back</h2>
+        <p class="text-muted mb-3" style="font-size: 0.9rem;" id="entry-status-text">
+          Checking your authentication session...
+        </p>
+        <div class="d-flex gap-2" style="justify-content: center; flex-wrap: wrap;">
+          <a href="login.html" class="btn btn-primary" style="flex: 1; min-width: 160px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Admin Login
+          </a>
+          <a href="dashboard.html" class="btn btn-outline d-none" id="go-dashboard-btn" style="flex: 1; min-width: 160px;">
+            <i class="fa-solid fa-gauge-high"></i> Open Dashboard
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { auth, isFirebaseConfigured, onAuthStateChanged } from "./js/firebase-config.js";
+    import { initTheme } from "./js/auth.js";
+
+    initTheme();
+    const statusText = document.getElementById("entry-status-text");
+    const dashBtn = document.getElementById("go-dashboard-btn");
+
+    if (!isFirebaseConfigured()) {
+      statusText.textContent = "Configure js/firebase-config.js with your Firebase project keys, then sign in to begin.";
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          statusText.textContent = `Signed in as ${user.email}. Redirecting to dashboard...`;
+          dashBtn.classList.remove("d-none");
+          setTimeout(() => {
+            window.location.replace("dashboard.html");
+          }, 500);
+        } else {
+          statusText.textContent = "Sign in with your administrator credentials to manage workers, wages, and finances.";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

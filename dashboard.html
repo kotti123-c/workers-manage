@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Quick Filter / Date Context Bar -->
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <span class="badge badge-primary" id="today-date-badge">
+              <i class="fa-regular fa-calendar"></i> Today: --
+            </span>
+            <select id="dash-period-filter" class="form-select" aria-label="Dashboard period">
+              <option value="all">All-Time Totals</option>
+              <option value="month">Current Month</option>
+              <option value="year">Current Year</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <a href="attendance.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-calendar-check"></i> Mark Attendance</a>
+            <a href="payments.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-money-bill-wave"></i> Pay Workers</a>
+            <a href="expenses.html" class="btn btn-navy btn-sm"><i class="fa-solid fa-plus"></i> Add Expense</a>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards (All 11 Required Metrics) -->
+        <section class="kpi-grid" id="dashboard-kpis">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Workers</div>
+              <div class="kpi-value" id="kpi-total-workers">0</div>
+              <div class="kpi-sub" id="kpi-active-workers">0 Active</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-users"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Present Today</div>
+              <div class="kpi-value text-success" id="kpi-present-today">0</div>
+              <div class="kpi-sub" id="kpi-halfday-today">0 Half-Day</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Absent Today</div>
+              <div class="kpi-value text-danger" id="kpi-absent-today">0</div>
+              <div class="kpi-sub" id="kpi-leave-today">0 On Leave</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Working Hours</div>
+              <div class="kpi-value" id="kpi-working-hours">0 hrs</div>
+              <div class="kpi-sub">Regular + Overtime</div>
+            </div>
+            <div class="kpi-icon cyan"><i class="fa-solid fa-clock"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Overtime Hours</div>
+              <div class="kpi-value text-warning" id="kpi-overtime-hours">0 hrs</div>
+              <div class="kpi-sub" id="kpi-overtime-cost">OT Wages: ₹0</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Wages</div>
+              <div class="kpi-value text-blue" id="kpi-total-wages">₹0</div>
+              <div class="kpi-sub">Earned by workers</div>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-calculator"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Payments</div>
+              <div class="kpi-value text-success" id="kpi-total-payments">₹0</div>
+              <div class="kpi-sub">Allocated to wages</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-money-bill-transfer"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Pending Worker Payments</div>
+              <div class="kpi-value text-danger" id="kpi-pending-payments">₹0</div>
+              <div class="kpi-sub">Wages - Payments</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-hourglass-half"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Expenses</div>
+              <div class="kpi-value" id="kpi-total-expenses">₹0</div>
+              <div class="kpi-sub">Operational expenses</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-receipt"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Advances</div>
+              <div class="kpi-value" id="kpi-total-advances">₹0</div>
+              <div class="kpi-sub" id="kpi-pending-advances">Pending recovery: ₹0</div>
+            </div>
+            <div class="kpi-icon cyan"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Business Expenditure</div>
+              <div class="kpi-value text-blue" id="kpi-total-expenditure">₹0</div>
+              <div class="kpi-sub">Worker Cost + Expenses</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-chart-pie"></i></div>
+          </div>
+        </section>
+
+        <!-- Charts Grid (All 7 Required Analytics Charts) -->
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-calendar-days text-blue"></i> Monthly Attendance</h3>
+              <span class="badge badge-neutral">Last 6 Months</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-monthly-attendance"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-coins text-blue"></i> Monthly Wages</h3>
+              <span class="badge badge-neutral">Basic vs Overtime</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-monthly-wages"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-money-check-dollar text-success"></i> Monthly Payments</h3>
+              <span class="badge badge-neutral">Last 6 Months</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-monthly-payments"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-file-invoice-dollar text-warning"></i> Monthly Expenses</h3>
+              <span class="badge badge-neutral">Operational Costs</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-monthly-expenses"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-user-chart text-blue"></i> Worker-wise Wage Analysis</h3>
+              <span class="badge badge-neutral">Earned vs Paid</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-worker-wages"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-scale-balanced text-blue"></i> Income / Budget vs Expenditure</h3>
+              <a href="settings.html" class="form-hint">Configure Budget</a>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-income-vs-exp"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card full-span">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-stopwatch text-warning"></i> Overtime Analysis</h3>
+              <span class="badge badge-neutral">Hours &amp; Overtime Cost (Last 6 Months)</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-overtime-analysis"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Activity & Pending Balances -->
+        <div class="charts-grid" style="margin-bottom: 0;">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-hourglass-half"></i> Top Pending Worker Balances</h2>
+              <a href="payments.html" class="btn btn-outline btn-sm">Pay Now</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th class="text-right">Earned</th>
+                    <th class="text-right">Paid</th>
+                    <th class="text-right">Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-pending-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Logs</h2>
+              <span class="badge badge-primary">Live Audit Trail</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Module</th>
+                    <th>Description</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-activity-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

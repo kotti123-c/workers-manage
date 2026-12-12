@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Analysis | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Date Range Filter Toolbar -->
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <select id="ana-period-preset" class="form-select">
+              <option value="all">All-Time Financial Overview</option>
+              <option value="today">Today</option>
+              <option value="week">Last 7 Days (Weekly)</option>
+              <option value="month">Current Month</option>
+              <option value="year">Current Year</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+            <input type="date" id="ana-from-date" class="form-control d-none" />
+            <input type="date" id="ana-to-date" class="form-control d-none" />
+          </div>
+          <div class="toolbar-actions">
+            <a href="reports.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-export"></i> Export Financial Reports</a>
+          </div>
+        </div>
+
+        <!-- Core Financial KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Worker Wages</div>
+              <div class="kpi-value text-blue" id="ana-total-wages">₹0</div>
+              <div class="kpi-sub" id="ana-basic-wages">Basic: ₹0</div>
+            </div>
+            <div class="kpi-icon blue"><i class="fa-solid fa-coins"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Overtime Wages</div>
+              <div class="kpi-value text-warning" id="ana-ot-wages">₹0</div>
+              <div class="kpi-sub" id="ana-allowances">Allowances: ₹0</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Worker Cost</div>
+              <div class="kpi-value" id="ana-worker-cost">₹0</div>
+              <div class="kpi-sub">Basic + OT + Allowances</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-users-gear"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Payments</div>
+              <div class="kpi-value text-success" id="ana-total-payments">₹0</div>
+              <div class="kpi-sub" id="ana-pending-payments">Pending: ₹0</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Advances</div>
+              <div class="kpi-value text-warning" id="ana-total-advances">₹0</div>
+              <div class="kpi-sub" id="ana-pending-advances">Unrecovered: ₹0</div>
+            </div>
+            <div class="kpi-icon cyan"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Operational Expenses</div>
+              <div class="kpi-value text-danger" id="ana-total-expenses">₹0</div>
+              <div class="kpi-sub">Filtered period expenses</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-receipt"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Total Business Expenses</div>
+              <div class="kpi-value text-blue" id="ana-business-total">₹0</div>
+              <div class="kpi-sub">Worker Cost + Operational</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-chart-pie"></i></div>
+          </div>
+        </section>
+
+        <!-- Daily / Weekly / Monthly / Yearly Expense Strip -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-calendar-week"></i> Expense Horizon Snapshot (All Records)</h2>
+          </div>
+          <div class="card-body">
+            <div class="summary-strip" style="margin-bottom:0;">
+              <div class="summary-mini"><span>Daily Expenses (Today)</span><strong id="exp-snap-daily">₹0</strong></div>
+              <div class="summary-mini"><span>Weekly Expenses (Last 7 Days)</span><strong id="exp-snap-weekly">₹0</strong></div>
+              <div class="summary-mini"><span>Monthly Expenses (This Month)</span><strong id="exp-snap-monthly">₹0</strong></div>
+              <div class="summary-mini"><span>Yearly Expenses (This Year)</span><strong id="exp-snap-yearly">₹0</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-chart-pie text-blue"></i> Category-wise Operational Expenses</h3>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="ana-cat-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h3><i class="fa-solid fa-chart-column text-blue"></i> Worker-wise Total Cost</h3>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="ana-worker-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category-wise & Worker-wise Breakdown Tables -->
+        <div class="charts-grid">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-tags"></i> Category-wise Expenses</h2>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th class="text-right">Entries</th>
+                    <th class="text-right">Amount</th>
+                    <th class="text-right">Share</th>
+                  </tr>
+                </thead>
+                <tbody id="ana-cat-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i class="fa-solid fa-users"></i> Worker-wise Cost &amp; Expense Breakdown</h2>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th class="text-right">Basic + OT</th>
+                    <th class="text-right">Allowances</th>
+                    <th class="text-right">Worker Cost</th>
+                    <th class="text-right">Paid</th>
+                    <th class="text-right">Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="ana-worker-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Detailed Weekly / Monthly / Yearly Financial Reports -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-table"></i> Periodic Financial Breakdown</h2>
+            <div class="tabs-bar" style="margin-bottom:0; border-bottom:none;">
+              <button type="button" class="tab-btn active" data-breakdown="weekly">Weekly</button>
+              <button type="button" class="tab-btn" data-breakdown="monthly">Monthly</button>
+              <button type="button" class="tab-btn" data-breakdown="yearly">Yearly</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th class="text-right">Basic Wages</th>
+                  <th class="text-right">Overtime</th>
+                  <th class="text-right">Allowances</th>
+                  <th class="text-right">Worker Cost</th>
+                  <th class="text-right">Operational Exp.</th>
+                  <th class="text-right">Total Business Exp.</th>
+                  <th class="text-right">Payments Disbursed</th>
+                </tr>
+              </thead>
+              <tbody id="ana-periodic-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/analysis.js"></script>
+</body>
+</html>

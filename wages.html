@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wage Management | Workers Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Wage KPI Summary -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Basic Wages</div>
+              <div class="kpi-value" id="wage-kpi-basic">₹0</div>
+              <div class="kpi-sub">Daily + Hourly regular pay</div>
+            </div>
+            <div class="kpi-icon navy"><i class="fa-solid fa-coins"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Overtime Wages</div>
+              <div class="kpi-value text-warning" id="wage-kpi-ot">₹0</div>
+              <div class="kpi-sub" id="wage-kpi-ot-hrs">0 OT hrs</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Allowances / Deductions</div>
+              <div class="kpi-value text-blue" id="wage-kpi-al-ded">₹0</div>
+              <div class="kpi-sub" id="wage-kpi-adj">Adjustments: ₹0</div>
+            </div>
+            <div class="kpi-icon cyan"><i class="fa-solid fa-sliders"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-meta">
+              <div class="kpi-label">Net Earned Wages</div>
+              <div class="kpi-value text-success" id="wage-kpi-earned">₹0</div>
+              <div class="kpi-sub" id="wage-kpi-pending">Pending: ₹0</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          </div>
+        </section>
+
+        <!-- Period Controls -->
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <div class="form-group mb-0" style="flex-direction:row; align-items:center; gap:0.5rem;">
+              <label class="form-label mb-0" for="wage-month-filter">Month:</label>
+              <input type="month" id="wage-month-filter" class="form-control" />
+            </div>
+            <select id="wage-scope-filter" class="form-select">
+              <option value="month">Selected Month</option>
+              <option value="all">All-Time Cumulative</option>
+            </select>
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="wage-search" class="form-control" placeholder="Search worker..." />
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="add-allowance-btn"><i class="fa-solid fa-plus text-success"></i> Add Allowance</button>
+            <button type="button" class="btn btn-outline btn-sm" id="add-deduction-btn"><i class="fa-solid fa-minus text-danger"></i> Add Deduction</button>
+            <button type="button" class="btn btn-outline btn-sm" id="add-adjustment-btn"><i class="fa-solid fa-pen-ruler text-blue"></i> Wage Adjustment</button>
+            <button type="button" class="btn btn-primary btn-sm" id="save-wage-records-btn"><i class="fa-solid fa-database"></i> Save Monthly Wage Records</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-wage-tab="sheet">
+            <i class="fa-solid fa-calculator"></i> Automatic Wage Sheet
+          </button>
+          <button type="button" class="tab-btn" data-wage-tab="allowances">
+            <i class="fa-solid fa-circle-plus"></i> Allowances &amp; Deductions
+          </button>
+          <button type="button" class="tab-btn" data-wage-tab="adjustments">
+            <i class="fa-solid fa-clock-rotate-left"></i> Adjustment History
+          </button>
+        </div>
+
+        <!-- Tab 1: Automatic Wage Sheet -->
+        <section id="wage-tab-sheet" class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Calculated Worker Wages</h2>
+            <span class="badge badge-primary">Auto-synced with Attendance</span>
+          </div>
+          <div class="card-body">
+            <div class="formula-box mb-2">
+              <strong>Formula:</strong> Earned Wages = Basic (Present &times; Daily + Half-Day &times; 0.5 &times; Daily, or Regular Hrs &times; Hourly) + Overtime (OT Hrs &times; OT Rate) + Allowances + Adjustments &minus; Deductions. Advances are tracked separately.
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th>Type &amp; Rate</th>
+                    <th class="text-right">Days (P/H)</th>
+                    <th class="text-right">OT Hrs</th>
+                    <th class="text-right">Basic</th>
+                    <th class="text-right">Overtime</th>
+                    <th class="text-right">Allowances</th>
+                    <th class="text-right">Deductions</th>
+                    <th class="text-right">Adjustments</th>
+                    <th class="text-right">Total Earned</th>
+                    <th class="text-right">Advances</th>
+                    <th class="text-right">Paid</th>
+                    <th class="text-right">Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="wage-sheet-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Allowances & Deductions -->
+        <section id="wage-tab-allowances" class="card d-none">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-list-check"></i> Allowances &amp; Deductions</h2>
+          </div>
+          <div class="card-body">
+            <div class="charts-grid" style="margin-bottom:0;">
+              <div>
+                <h3 class="mb-2" style="font-size:0.95rem;"><i class="fa-solid fa-plus-circle text-success"></i> Allowances</h3>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Worker</th>
+                        <th>Title</th>
+                        <th class="text-right">Amount</th>
+                        <th class="text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="allowances-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="mb-2" style="font-size:0.95rem;"><i class="fa-solid fa-minus-circle text-danger"></i> Deductions</h3>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Worker</th>
+                        <th>Title</th>
+                        <th class="text-right">Amount</th>
+                        <th class="text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="deductions-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Adjustment History -->
+        <section id="wage-tab-adjustments" class="card d-none">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Authorized Wage Adjustment History</h2>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Worker</th>
+                    <th>Type</th>
+                    <th class="text-right">Amount</th>
+                    <th>Reason</th>
+                    <th>Authorized By</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adjustments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Allowance / Deduction Modal -->
+  <div id="al-ded-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="al-ded-title">Add Allowance</h3>
+        <button type="button" class="modal-close" data-close-modal="al-ded-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="al-ded-form">
+        <div class="modal-body">
+          <input type="hidden" id="al-ded-kind" value="allowance" />
+          <div class="form-group">
+            <label class="form-label" for="al-ded-worker">Worker <span class="required">*</span></label>
+            <select id="al-ded-worker" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="al-ded-date">Date <span class="required">*</span></label>
+            <input type="date" id="al-ded-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="al-ded-label">Description / Title <span class="required">*</span></label>
+            <input type="text" id="al-ded-label" class="form-control" placeholder="e.g. Food Allowance / Uniform Deduction" required />
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="al-ded-amount">Amount (₹) <span class="required">*</span></label>
+            <input type="number" id="al-ded-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="al-ded-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Wage Adjustment Modal -->
+  <div id="adjustment-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-pen-ruler text-blue"></i> Authorized Wage Adjustment</h3>
+        <button type="button" class="modal-close" data-close-modal="adjustment-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="adjustment-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="adj-worker">Worker <span class="required">*</span></label>
+            <select id="adj-worker" class="form-select" required></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="adj-date">Date <span class="required">*</span></label>
+              <input type="date" id="adj-date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adj-type">Adjustment Type <span class="required">*</span></label>
+              <select id="adj-type" class="form-select" required>
+                <option value="Credit">Credit (+ Add)</option>
+                <option value="Debit">Debit (- Deduct)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adj-amount">Amount (₹) <span class="required">*</span></label>
+            <input type="number" id="adj-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="adj-reason">Reason (Mandatory for Audit Trail) <span class="required">*</span></label>
+            <textarea id="adj-reason" class="form-control" placeholder="Specify reason for wage adjustment..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="adjustment-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/wages.js"></script>
+</body>
+</html>

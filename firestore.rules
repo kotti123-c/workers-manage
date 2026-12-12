@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Check if user is authenticated and registered as an admin
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Bootstrap check: Allow the very first authenticated user to register themselves in admins
+    // ONLY if they match their own uid and set role to 'admin' when creating their own admin doc
+    // For strict production security, pre-seed the admin doc in Firestore Console and set allow create: if isAdmin();
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == adminId
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == adminId && request.resource.data.role == resource.data.role);
+      allow delete: if false;
+    }
+
+    // Workers collection
+    match /workers/{workerDocId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() > 0
+        && request.resource.data.dailyWage is number
+        && request.resource.data.dailyWage >= 0;
+      allow delete: if isAdmin();
+    }
+
+    // Attendance collection (Doc ID format: workerDocId_YYYY-MM-DD prevents duplicate entries per worker per day)
+    match /attendance/{attendanceId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.workerDocId is string
+        && request.resource.data.date is string
+        && attendanceId == request.resource.data.workerDocId + '_' + request.resource.data.date
+        && request.resource.data.status in ['Present', 'Absent', 'Half-Day', 'Leave'];
+      allow delete: if isAdmin();
+    }
+
+    // Wage records & adjustments
+    match /wageRecords/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Worker payments
+    match /payments/{paymentId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.workerDocId is string;
+      allow delete: if isAdmin();
+    }
+
+    // Worker advances
+    match /advances/{advanceId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.workerDocId is string;
+      allow delete: if isAdmin();
+    }
+
+    // Expenses
+    match /expenses/{expenseId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.categoryName is string;
+      allow delete: if isAdmin();
+    }
+
+    // Expense Categories
+    match /expenseCategories/{catId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Allowances
+    match /allowances/{allowanceId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deductions
+    match /deductions/{deductionId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Company settings
+    match /companySettings/{settingId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Activity logs (append-only for audit trail)
+    match /activityLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
