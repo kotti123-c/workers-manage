@@ -34,6 +34,7 @@ import { initProtectedPage } from "./auth.js";
 let workers = [];
 let settings = null;
 let standardWorkHours = 8;
+let isSavingWorker = false;
 
 function generateNextWorkerId() {
   let maxNum = 0;
@@ -153,6 +154,19 @@ function renderTable() {
     .join("");
 }
 
+function setSaveWorkerButtonState(isEdit, disabled = false, labelOverride = "") {
+  const btn = document.getElementById("save-worker-btn");
+  if (!btn) return;
+  btn.disabled = disabled;
+  if (labelOverride) {
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${escapeHtml(labelOverride)}`;
+    return;
+  }
+  btn.innerHTML = isEdit
+    ? `<i class="fa-solid fa-floppy-disk"></i> Save Worker`
+    : `<i class="fa-solid fa-user-plus"></i> Add Worker`;
+}
+
 function openAddModal() {
   document.getElementById("worker-form").reset();
   document.getElementById("worker-doc-id").value = "";
@@ -162,6 +176,9 @@ function openAddModal() {
   document.getElementById("w-joining-date").value = toISODate(new Date());
   document.getElementById("worker-modal-title").innerHTML =
     `<i class="fa-solid fa-user-plus text-blue"></i> Add New Worker`;
+  setSaveWorkerButtonState(false, false);
+  const body = document.querySelector("#worker-modal .modal-body");
+  if (body) body.scrollTop = 0;
   openModal("worker-modal");
 }
 
@@ -182,6 +199,9 @@ function openEditModal(docId) {
   document.getElementById("w-address").value = w.address || "";
   document.getElementById("worker-modal-title").innerHTML =
     `<i class="fa-solid fa-user-pen text-blue"></i> Edit Worker (${escapeHtml(w.workerId)})`;
+  setSaveWorkerButtonState(true, false);
+  const body = document.querySelector("#worker-modal .modal-body");
+  if (body) body.scrollTop = 0;
   openModal("worker-modal");
 }
 
@@ -264,6 +284,8 @@ async function openProfileModal(docId) {
 
 async function handleSaveWorker(e) {
   e.preventDefault();
+  if (isSavingWorker) return;
+
   const docId = document.getElementById("worker-doc-id").value;
   const workerId = document.getElementById("w-worker-id").value.trim();
   const fullName = document.getElementById("w-full-name").value.trim();
@@ -301,6 +323,9 @@ async function handleSaveWorker(e) {
     updatedAt: serverTimestamp()
   };
 
+  isSavingWorker = true;
+  setSaveWorkerButtonState(Boolean(docId), true, docId ? "Saving..." : "Adding...");
+
   try {
     showLoader(docId ? "Updating worker..." : "Adding worker...");
     if (docId) {
@@ -323,11 +348,16 @@ async function handleSaveWorker(e) {
       });
       showToast(`Worker ${fullName} (${workerId}) added successfully.`, "success");
     }
-    hideLoader();
+    populateRoleFilter();
+    renderStats();
+    renderTable();
     closeModal("worker-modal");
   } catch (err) {
-    hideLoader();
     showToast(getErrorMessage(err), "error");
+  } finally {
+    hideLoader();
+    isSavingWorker = false;
+    setSaveWorkerButtonState(Boolean(docId), false);
   }
 }
 

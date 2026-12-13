@@ -50,6 +50,74 @@
   }
 }
 
+@media (max-width: 768px) {
+  .modal-backdrop {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0.75rem 0.75rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    align-items: center;
+  }
+
+  .modal-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    overflow: hidden;
+    overflow-x: hidden;
+  }
+
+  .modal-dialog > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 0.95rem 1.1rem;
+  }
+
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: calc(90vh - 135px);
+    max-height: calc(90dvh - 135px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 1.1rem 1.1rem 2rem;
+  }
+
+  .modal-body .form-group,
+  .modal-body .form-control,
+  .modal-body .form-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .modal-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 0.85rem 1.1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.08);
+  }
+}
+
 @media (max-width: 680px) {
   .topbar {
     padding: 0 1rem;
@@ -107,11 +175,22 @@
     grid-template-columns: 1fr;
   }
 
+  .modal-backdrop {
+    padding: 0.5rem 0.5rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-dialog {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+
   .modal-footer {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 0.6rem;
   }
 
   .modal-footer .btn {
     flex: 1;
+    min-height: 44px;
   }
 }

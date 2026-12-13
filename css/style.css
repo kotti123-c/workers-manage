@@ -398,6 +398,14 @@ textarea.form-control {
 .modal-dialog.modal-lg { max-width: 860px; }
 .modal-dialog.modal-sm { max-width: 440px; }
 
+.modal-dialog > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-header {
   display: flex;
   align-items: center;
@@ -405,6 +413,7 @@ textarea.form-control {
   padding: 1.1rem 1.4rem;
   border-bottom: 1px solid var(--border-color);
   background-color: var(--bg-surface-alt);
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -439,6 +448,8 @@ textarea.form-control {
 .modal-body {
   padding: 1.4rem;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .modal-footer {
@@ -449,6 +460,7 @@ textarea.form-control {
   padding: 1rem 1.4rem;
   border-top: 1px solid var(--border-color);
   background-color: var(--bg-surface-alt);
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
